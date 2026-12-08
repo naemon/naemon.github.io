@@ -63,11 +63,10 @@ The binary packages can also be downloaded here:
    <td><i class="fa-brands fa-fedora fa-2x"></i></td>
    <td>Fedora</td>
    <td>
+        <a href="https://download.opensuse.org/repositories/home:/naemon/Fedora_45/">fc45</a><br>
         <a href="https://download.opensuse.org/repositories/home:/naemon/Fedora_44/">fc44</a><br>
         <a href="https://download.opensuse.org/repositories/home:/naemon/Fedora_43/">fc43</a><br>
         <a href="https://download.opensuse.org/repositories/home:/naemon/Fedora_42/">fc42</a><br>
-        <a href="https://download.opensuse.org/repositories/home:/naemon/Fedora_41/">fc41</a><br>
-        <a href="https://download.opensuse.org/repositories/home:/naemon/Fedora_40/">fc40</a><br>
    </td>
  </tr>
 </tbody>
