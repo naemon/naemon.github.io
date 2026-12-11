@@ -44,18 +44,6 @@ apt-get install vim git build-essential make devscripts dialog osc
 
     Use `v1.x.x` as tag name and title and the news entry as description.
 
-4. Update OSB Builds
-
-    ```shell
-    %> # osc checkout "home:naemon"
-    %> cd home:naemon/naemon-core
-    %> osc up
-    %> vim _service # replace version number
-    %> osc commit
-    ```
-
-5. Wait for builds to complete on [build.opensuse.org/home:naemon](https://build.opensuse.org/package/show/home:naemon/naemon-core).
-
 ### Naemon Livestatus
 
 1. Create release commit:
@@ -67,6 +55,7 @@ apt-get install vim git build-essential make devscripts dialog osc
     %> ./autogen.sh
     %> make clean
     %> make version
+    %> vim CHANGELOG.md
     %> git commit -avs -m "release v<VERSION>"
     %> git tag "v<VERSION>"
     %> git push
@@ -77,19 +66,7 @@ apt-get install vim git build-essential make devscripts dialog osc
 
 3. Then create release on [naemon livestatus releases](https://github.com/naemon/naemon-livestatus/releases).
 
-    Use the tag name as title and write a description from the git log.
-
-4. Update OSB Builds
-
-    ```shell
-    %> # osc checkout "home:naemon"
-    %> cd home:naemon/naemon-livestatus
-    %> osc up
-    %> vim _service # replace version number
-    %> osc commit
-    ```
-
-5. Wait for builds to complete on [build.opensuse.org/home:naemon](https://build.opensuse.org/package/show/home:naemon/naemon-livestatus).
+    Use the tag name as title and write a description from the CHANGELOG.md.
 
 ### Naemon Vim Vault
 
@@ -102,6 +79,7 @@ apt-get install vim git build-essential make devscripts dialog osc
     %> ./autogen.sh
     %> make clean
     %> make version
+    %> vim ChangeLog
     %> git commit -avs -m "release v<VERSION>"
     %> git tag "v<VERSION>"
     %> git push
@@ -111,18 +89,6 @@ apt-get install vim git build-essential make devscripts dialog osc
 2. Then create release on [naemon vimvault releases](https://github.com/naemon/naemon-vimcrypt-vault-broker/releases).
 
     Use the tag name as title and the news entry as description.
-
-3. Update OSB Builds
-
-    ```shell
-    %> # osc checkout "home:naemon"
-    %> cd home:naemon/naemon-vimvault
-    %> osc up
-    %> vim _service # replace version number
-    %> osc commit
-    ```
-
-4. Wait for builds to complete on [build.opensuse.org/home:naemon](https://build.opensuse.org/package/show/home:naemon/naemon-vimvault).
 
 ### Naemon Meta Package
 
@@ -146,18 +112,6 @@ apt-get install vim git build-essential make devscripts dialog osc
 
     Just use the auto-generate button.
 
-4. Update OSB Builds
-
-    ```shell
-    %> # osc checkout "home:naemon"
-    %> cd home:naemon/naemon
-    %> osc up
-    %> vim _service # replace version number
-    %> osc commit
-    ```
-
-5. Wait for builds to complete on [build.opensuse.org/home:naemon](https://build.opensuse.org/package/show/home:naemon/naemon).
-
 ### naemon.io
 
 1. Create release update:
@@ -173,6 +127,25 @@ apt-get install vim git build-essential make devscripts dialog osc
     %> git commit -avs -m "release v<VERSION>"
     %> git push
     ```
+
+### Update OBS Builds
+
+Once all the GitHub releases are created, update the OBS packages.
+`naemon-core` has to finish building first, since the other packages build
+against it.
+
+```shell
+%> # osc checkout "home:naemon"
+%> cd home:naemon
+%> osc up
+%> vim naemon-core/_service        # replace version number
+%> vim naemon-livestatus/_service  # replace version number
+%> vim naemon-vimvault/_service    # replace version number
+%> vim naemon/_service             # replace version number
+%> osc commit naemon-core naemon-livestatus naemon-vimvault naemon
+```
+
+Wait for the builds to complete on [build.opensuse.org/home:naemon](https://build.opensuse.org/project/show/home:naemon).
 
 ## Socialize
 
