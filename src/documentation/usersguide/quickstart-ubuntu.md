@@ -11,10 +11,10 @@ This guide is intended to provide you with simple instructions on how to install
 
 These instructions were written for:
 
+* Ubuntu Server 26.04 Resolute Raccoon
+* Ubuntu Server 24.04 Noble Numbat
+* Ubuntu Server 22.04 Jammy Jellyfish
 * Ubuntu Server 14.04 Trusty Tahr
-* Ubuntu Server 13.10 Saucy Salamander
-* Ubuntu Server 13.04 Raring Ringtail
-* Ubuntu Server 12.10 Quantal Quetzal
 * Ubuntu Server 12.04 Precise Pangolin
 * Ubuntu Server 10.04 Lucid Lynx
 
@@ -22,19 +22,89 @@ These instructions were written for:
 
 If you follow these instructions, here's what you'll end up with:
 
-
  - Monitoring plugins will be installed underneath `/usr/lib/nagios/plugins/`
  - Naemon will be configured to monitor a few aspects of your local system (CPU load, disk usage, etc.)
  - The Naemon web interface will be accessible at `http://localhost/naemon/`
 
 
-## Install instruction 
+## Install instruction
 
 > [!WARNING]
 > Don't forget to change your password from default, instruction are found below version specific installation instructions [here](#change-default-password-for-thruk)
 
+### Ubuntu Server 26.04 Resolute Raccoon
+
+**Add Naemon Repository**
+
+```bash
+sudo curl -s -o /etc/apt/trusted.gpg.d/naemon.asc "https://build.opensuse.org/projects/home:naemon/signing_keys/download?kind=gpg"
+echo "deb [signed-by=/etc/apt/trusted.gpg.d/naemon.asc] http://download.opensuse.org/repositories/home:/naemon/xUbuntu_$(lsb_release -rs)/ ./" | sudo tee /etc/apt/sources.list.d/naemon-stable.list
+sudo apt-get update
+```
+
+**Install Naemon**
+
+```bash
+sudo apt-get install naemon
+```
+
+**Restart services**
+
+```bash
+sudo service naemon restart
+sudo service apache2 restart
+```
+
+### Ubuntu Server 24.04 Noble Numbat
+
+**Add Naemon Repository**
+
+```bash
+sudo curl -s -o /etc/apt/trusted.gpg.d/naemon.asc "https://build.opensuse.org/projects/home:naemon/signing_keys/download?kind=gpg"
+echo "deb [signed-by=/etc/apt/trusted.gpg.d/naemon.asc] http://download.opensuse.org/repositories/home:/naemon/xUbuntu_$(lsb_release -rs)/ ./" | sudo tee /etc/apt/sources.list.d/naemon-stable.list
+sudo apt-get update
+```
+
+**Install Naemon**
+
+```bash
+sudo apt-get install naemon
+```
+
+**Restart services**
+
+```bash
+sudo service naemon restart
+sudo service apache2 restart
+```
+
+### Ubuntu Server 22.04 Jammy Jellyfish
+
+**Add Naemon Repository**
+
+```bash
+sudo curl -s -o /etc/apt/trusted.gpg.d/naemon.asc "https://labs.consol.de/repo/stable/monitoring-repo-consol-de-gpg-2026.asc"
+echo "deb [signed-by=/etc/apt/trusted.gpg.d/naemon.asc] https://labs.consol.de/repo/stable/ubuntu/ jammy main" | sudo tee /etc/apt/sources.list.d/naemon-stable.list
+sudo apt-get update
+```
+
+**Install Naemon**
+
+```bash
+sudo apt-get install naemon
+```
+
+**Restart services**
+
+```bash
+sudo service naemon restart
+sudo service apache2 restart
+```
+
 ### Ubuntu Server 14.04 Trusty Tahr
-Since 0.8.0 is not available as stable for Ubuntu 14.04 you will have to install via Consol* Labs Repository
+
+> [!NOTE]
+> The Naemon repositories for Ubuntu 14.04 are no longer maintained. The archive holds Naemon 1.0.8 as the last release for Ubuntu 14.04. Download the packages from the archive and install them manually.
 
 **Install dependencies**
 
@@ -42,21 +112,25 @@ Since 0.8.0 is not available as stable for Ubuntu 14.04 you will have to install
 sudo apt-get install bsd-mailx apache2 apache2-utils libapache2-mod-fcgid libfontconfig1 libjpeg62 libgd3 libxpm4 xvfb libmysqlclient18
 ```
 
-**Configure Consol Labs repository**
+**Download Naemon 1.0.8**
 
 ```bash
-gpg --keyserver keys.gnupg.net --recv-keys F8C1CA08A57B9ED7
-gpg --armor --export F8C1CA08A57B9ED7 | apt-key add -
-sudo su -
-echo 'deb http://labs.consol.de/repo/testing/ubuntu trusty main' > /etc/apt/sources.list.d/consol.list
-apt-get update
-exit
+cd ~/
+mkdir naemon
+cd naemon/
+wget http://labs.consol.de/naemon/release/v1.0.8/ubuntu14.04/amd64/libnaemon_1.0.8.ubuntu14.04.amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.8/ubuntu14.04/amd64/naemon-core-dbg_1.0.8.ubuntu14.04.amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.8/ubuntu14.04/amd64/naemon-core_1.0.8.ubuntu14.04.amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.8/ubuntu14.04/amd64/naemon-dev_1.0.8.ubuntu14.04.amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.8/ubuntu14.04/amd64/naemon-livestatus_1.0.8.ubuntu14.04.amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.8/ubuntu14.04/amd64/naemon-thruk_1.0.8.ubuntu14.04.amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.8/ubuntu14.04/amd64/naemon_1.0.8.ubuntu14.04.amd64.deb
 ```
 
 **Install Naemon**
 
 ```bash
-sudo apt-get install naemon
+sudo dpkg -i libnaemon*.deb naemon*.deb
 ```
 
 **Install Nagios plugins**
@@ -81,114 +155,10 @@ sudo service naemon restart
 sudo service apache2 restart
 ```
 
+### Ubuntu Server 12.04 Precise Pangolin
 
-### Ubuntu Server 13.10 Saucy Salamander
-
-**Install dependencies**
-
-```bash
-sudo apt-get install bsd-mailx apache2 apache2-utils libapache2-mod-fcgid libfontconfig1 libjpeg62 libgd3 libxpm4 xvfb libmysqlclient18
-```
-
-**Download Naemon**
-
-```bash-vue
-cd ~/
-mkdir naemon
-cd naemon/
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon-core-dbg_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon-core_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon-dev_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon-livestatus_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon-thruk-libs_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon-thruk-reporting_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon-thruk_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.10/amd64/naemon_{{ $RELEASE_VERSION  }}_ubuntu13.10_amd64.deb
-```
-
-**Install Naemon**
-
-```bash
-sudo dpkg -i naemon*.deb
-```
-
-**Install Nagios plugins**
-
-```bash
-sudo apt-get install nagios-plugins
-```
-
-**Change path to Nagios plugins**
-
-```bash
-sudo vi /etc/naemon/resource.cfg 
-```
-find `$USER1$=/usr/lib/naemon/plugins`
-
-replace with `$USER1$=/usr/lib/nagios/plugins`
-
-**Restart services**
-
-```bash
-sudo service naemon restart
-sudo service apache2 restart
-```
-
-### Ubuntu Server 13.04 Raring Ringtail
-
-**Install dependencies**
-
-```bash
-sudo apt-get install bsd-mailx apache2 libapache2-mod-fcgid libfontconfig1 libgd2-xpm libjpeg62 libxpm4 xvfb
-```
-
-**Download Naemon**
-
-```bash-vue
-cd ~/
-mkdir naemon
-cd naemon/
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon-core-dbg_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon-core_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon-dev_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon-livestatus_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon-thruk-libs_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon-thruk-reporting_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon-thruk_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu13.04/amd64/naemon_{{ $RELEASE_VERSION  }}_ubuntu13.04_amd64.deb
-```
-
-**Install Naemon**
-
-```bash
-sudo dpkg -i naemon*.deb
-```
-
-**Install Nagios plugins**
-
-```bash
-sudo apt-get install nagios-plugins
-```
-
-**Change path to Nagios plugins**
-
-```bash
-sudo vi /etc/naemon/resource.cfg 
-```
-
-find `$USER1$=/usr/lib/naemon/plugins`
-
-replace with `$USER1$=/usr/lib/nagios/plugins`
-
-**Restart services**
-
-```bash
-sudo service naemon restart
-sudo service apache2 restart
-```
-
-
-### Ubuntu Server 12.10 Quantal Quetzal
+> [!NOTE]
+> The Naemon repositories for Ubuntu 12.04 are no longer maintained. The archive holds Naemon 1.0.6 as the last release for Ubuntu 12.04. Download the packages from the archive and install them manually.
 
 **Install dependencies**
 
@@ -196,26 +166,26 @@ sudo service apache2 restart
 sudo apt-get install bsd-mailx apache2 libmysqlclient18 libapache2-mod-fcgid libfontconfig1 libgd2-xpm libjpeg62 libxpm4 xvfb
 ```
 
-**Download Naemon**
+**Download Naemon 1.0.6**
 
-```bash-vue
+```bash
 cd ~/
 mkdir naemon
 cd naemon/
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon-core-dbg_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon-core_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon-dev_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon-livestatus_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon-thruk-libs_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon-thruk-reporting_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon-thruk_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.10/amd64/naemon_{{ $RELEASE_VERSION  }}_ubuntu12.10_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/libnaemon_1.0.6_ubuntu12.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/naemon-core-dbg_1.0.6_ubuntu12.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/naemon-core_1.0.6_ubuntu12.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/naemon-dev_1.0.6_ubuntu12.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/naemon-livestatus_1.0.6_ubuntu12.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/naemon-thruk_1.0.6_ubuntu12.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/naemon-tools_1.0.6_ubuntu12.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.6/ubuntu12.04/amd64/naemon_1.0.6_ubuntu12.04_amd64.deb
 ```
 
 **Install Naemon**
 
 ```bash
-sudo dpkg -i naemon*.deb
+sudo dpkg -i libnaemon*.deb naemon*.deb
 ```
 
 **Install Nagios plugins**
@@ -227,7 +197,7 @@ sudo apt-get install nagios-plugins
 **Change path to Nagios plugins**
 
 ```
-sudo vi /etc/naemon/resource.cfg 
+sudo vi /etc/naemon/resource.cfg
 ```
 
 find `$USER1$=/usr/lib/naemon/plugins`
@@ -240,62 +210,11 @@ replace with `$USER1$=/usr/lib/nagios/plugins`
 sudo service naemon restart
 sudo service apache2 restart
 ```
-
-### Ubuntu Server 12.04 Precise Pangolin
-
-**Install dependencies**
-
-```bash
-sudo apt-get install bsd-mailx apache2 libapache2-mod-fcgid libfontconfig1 libgd2-xpm libjpeg62 libxpm4 xvfb libmysqlclient18
-```
-
-**Download Naemon**
-
-```bash-vue
-cd ~/
-mkdir naemon
-cd naemon/
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon-core-dbg_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon-core_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon-dev_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon-livestatus_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon-thruk-libs_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon-thruk-reporting_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon-thruk_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu12.04/amd64/naemon_{{ $RELEASE_VERSION  }}_ubuntu12.04_amd64.deb
-```
-
-**Install Naemon**
-
-```bash
-sudo dpkg -i naemon*.deb
-```
-
-**Install Nagios plugins**
-
-```bash
-sudo apt-get install nagios-plugins
-```
-
-**Change path to Nagios plugins**
-
-```bash
-sudo vi /etc/naemon/resource.cfg 
-```
-
-find `$USER1$=/usr/lib/naemon/plugins`
-
-replace with `$USER1$=/usr/lib/nagios/plugins`
-
-**Restart services**
-
-```bash
-sudo service naemon restart
-sudo service apache2 restart
-```
-
 
 ### Ubuntu Server 10.04 Lucid Lynx
+
+> [!NOTE]
+> The Naemon repositories for Ubuntu 10.04 are no longer maintained. The archive holds Naemon 1.0.3 as the last release for Ubuntu 10.04. Download the packages from the archive and install them manually.
 
 **Install dependencies**
 
@@ -303,26 +222,28 @@ sudo service apache2 restart
 sudo apt-get install bsd-mailx apache2 libapache2-mod-fcgid libfontconfig1 libgd2-xpm libjpeg62 libmysqlclient16 libxpm4 xvfb
 ```
 
-**Download Naemon**
+**Download Naemon 1.0.3**
 
-```bash-vue
+```bash
 cd ~/
 mkdir naemon
 cd naemon/
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon-core-dbg_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon-core_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon-dev_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon-livestatus_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon-thruk-libs_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon-thruk-reporting_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon-thruk_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
-wget http://labs.consol.de/naemon/release/v{{ $RELEASE_VERSION  }}/ubuntu10.04/amd64/naemon_{{ $RELEASE_VERSION  }}_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/libnaemon_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-core-dbg_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-core_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-dev_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-livestatus_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-thruk-libs_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-thruk-reporting_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-thruk_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon-tools_1.0.3_ubuntu10.04_amd64.deb
+wget http://labs.consol.de/naemon/release/v1.0.3/ubuntu10.04/amd64/naemon_1.0.3_ubuntu10.04_amd64.deb
 ```
 
 **Install Naemon**
 
 ```bash
-sudo dpkg -i naemon*.deb
+sudo dpkg -i libnaemon*.deb naemon*.deb
 ```
 
 **Install Nagios plugins**
@@ -334,7 +255,7 @@ sudo apt-get install nagios-plugins
 **Change path to Nagios plugins**
 
 ```bash
-sudo vi /etc/naemon/resource.cfg 
+sudo vi /etc/naemon/resource.cfg
 ```
 
 find `$USER1$=/usr/lib/naemon/plugins`
